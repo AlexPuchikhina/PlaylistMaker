@@ -21,7 +21,7 @@ val dataModule = module {
     single<ITunesApiService> {
         Retrofit.Builder()
             .baseUrl(ITUNES_BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(get<Gson>()))
             .build()
             .create(ITunesApiService::class.java)
     }
@@ -34,7 +34,7 @@ val dataModule = module {
         androidContext().getSharedPreferences(PLAYLIST_MAKER_PREFERENCES, Context.MODE_PRIVATE)
     }
 
-    factory { Gson() }
+    single { Gson() }
 
     factory { MediaPlayer() }
 

@@ -53,5 +53,11 @@
         <!-- Ссылаемся на динамический цвет темы, который настроим на следующем шаге -->
         <item name="android:background">?attr/yp_main_background</item>
     </style>
+    <style name="MediaTabTextAppearance" parent="TextAppearance.MaterialComponents.Button">
+        <item name="android:fontFamily">@font/ys_display_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
 
 </resources>
