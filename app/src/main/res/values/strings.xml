@@ -29,4 +29,10 @@
     <string name="player_year">Год</string>
     <string name="player_genre">Жанр</string>
     <string name="player_country">Страна</string>
+    <string name="header_media">Медиатека</string>
+    <string name="media_tab_favorites">Избранные треки</string>
+    <string name="media_tab_playlists">Плейлисты</string>
+    <string name="media_favorites_empty">Ваша медиатека пуста</string>
+    <string name="media_playlists_empty">Вы не создали\nни одного плейлиста</string>
+    <string name="media_new_playlist">Новый плейлист</string>
 </resources>
