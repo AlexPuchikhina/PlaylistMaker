@@ -1,10 +1,12 @@
 package com.example.playlistmaker.search.ui
 
-import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -13,17 +15,18 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.playlistmaker.R
-import com.example.playlistmaker.player.ui.PlayerActivity
+import com.example.playlistmaker.player.ui.PlayerFragment
 import com.example.playlistmaker.search.domain.models.Track
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SearchActivity : AppCompatActivity() {
+class SearchFragment : Fragment() {
 
     private val viewModel: SearchViewModel by viewModel()
 
@@ -46,31 +49,34 @@ class SearchActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var isClickAllowed = true
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_search)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View = inflater.inflate(R.layout.fragment_search, container, false)
 
-        findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        etSearch = findViewById(R.id.etSearch)
-        btnClearSearch = findViewById(R.id.btnClearSearch)
-        rvTracks = findViewById(R.id.rvTracks)
-        placeholderContainer = findViewById(R.id.placeholderContainer)
-        ivPlaceholderIcon = findViewById(R.id.ivPlaceholderIcon)
-        tvPlaceholderTitle = findViewById(R.id.tvPlaceholderTitle)
-        tvPlaceholderMessage = findViewById(R.id.tvPlaceholderMessage)
-        btnRefresh = findViewById(R.id.btnRefresh)
-        progressBar = findViewById(R.id.progressBar)
-        historyContainer = findViewById(R.id.historyContainer)
-        rvHistory = findViewById(R.id.rvHistory)
-        btnClearHistory = findViewById(R.id.btnClearHistory)
+        etSearch = view.findViewById(R.id.etSearch)
+        btnClearSearch = view.findViewById(R.id.btnClearSearch)
+        rvTracks = view.findViewById(R.id.rvTracks)
+        placeholderContainer = view.findViewById(R.id.placeholderContainer)
+        ivPlaceholderIcon = view.findViewById(R.id.ivPlaceholderIcon)
+        tvPlaceholderTitle = view.findViewById(R.id.tvPlaceholderTitle)
+        tvPlaceholderMessage = view.findViewById(R.id.tvPlaceholderMessage)
+        btnRefresh = view.findViewById(R.id.btnRefresh)
+        progressBar = view.findViewById(R.id.progressBar)
+        historyContainer = view.findViewById(R.id.historyContainer)
+        rvHistory = view.findViewById(R.id.rvHistory)
+        btnClearHistory = view.findViewById(R.id.btnClearHistory)
 
         adapter = TrackAdapter(onTrackClick = { track -> onTrackClicked(track) })
-        rvTracks.layoutManager = LinearLayoutManager(this)
+        rvTracks.layoutManager = LinearLayoutManager(requireContext())
         rvTracks.adapter = adapter
 
         historyAdapter = TrackAdapter(onTrackClick = { track -> onTrackClicked(track) })
-        rvHistory.layoutManager = LinearLayoutManager(this)
+        rvHistory.layoutManager = LinearLayoutManager(requireContext())
         rvHistory.adapter = historyAdapter
 
         etSearch.doAfterTextChanged { text ->
@@ -93,19 +99,21 @@ class SearchActivity : AppCompatActivity() {
 
         btnClearSearch.setOnClickListener {
             etSearch.setText("")
-            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+            val imm = requireContext()
+                .getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.hideSoftInputFromWindow(etSearch.windowToken, 0)
         }
 
         btnRefresh.setOnClickListener { viewModel.onRefreshClicked() }
         btnClearHistory.setOnClickListener { viewModel.onClearHistoryClicked() }
 
-        viewModel.observeState().observe(this) { state -> render(state) }
+        viewModel.observeState().observe(viewLifecycleOwner) { state -> render(state) }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onDestroyView() {
+        super.onDestroyView()
         handler.removeCallbacksAndMessages(null)
+        isClickAllowed = true
     }
 
     private fun render(state: SearchState) {
@@ -154,9 +162,10 @@ class SearchActivity : AppCompatActivity() {
         if (!clickDebounce()) return
         viewModel.onTrackClicked(track)
 
-        val intent = Intent(this, PlayerActivity::class.java)
-        intent.putExtra(PlayerActivity.TRACK_KEY, track)
-        startActivity(intent)
+        findNavController().navigate(
+            R.id.action_searchFragment_to_playerFragment,
+            PlayerFragment.createArgs(track)
+        )
     }
 
     companion object {
